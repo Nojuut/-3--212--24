@@ -1,4 +1,7 @@
 #include "func.h"
+#include <cmath>
+#include <algorithm> // для std::min и std::max
+using namespace std;
 
 bool isInsideCircle(const Dot &d, const Circle &c) {
     double dist = hypot(d.x - c.center.x, d.y - c.center.y);
@@ -20,7 +23,7 @@ bool isOnSquare(const Dot &d, const Square &s) {
     bool right  = fabs(d.x - (s.topLeft.x + s.side)) < EPS && d.y <= s.topLeft.y && d.y >= s.topLeft.y - s.side;
     bool top    = fabs(d.y - s.topLeft.y) < EPS && d.x >= s.topLeft.x && d.x <= s.topLeft.x + s.side;
     bool bottom = fabs(d.y - (s.topLeft.y - s.side)) < EPS && d.x >= s.topLeft.x && d.x <= s.topLeft.x + s.side;
-    return left || right || top || bottom;
+    return left  right  top || bottom;
 }
 
 bool circleCircleCross(const Circle &a, const Circle &b) {
@@ -29,13 +32,15 @@ bool circleCircleCross(const Circle &a, const Circle &b) {
 }
 
 bool squareSquareCross(const Square &a, const Square &b) {
-    return !(a.topLeft.x + a.side < b.topLeft.x || b.topLeft.x + b.side < a.topLeft.x ||
-             a.topLeft.y - a.side > b.topLeft.y || b.topLeft.y - b.side > a.topLeft.y);
+    return !(a.topLeft.x + a.side < b.topLeft.x ||
+             b.topLeft.x + b.side < a.topLeft.x ||
+             a.topLeft.y - a.side > b.topLeft.y ||
+             b.topLeft.y - b.side > a.topLeft.y);
 }
 
 bool circleSquareCross(const Circle &c, const Square &s) {
-    double cx = std::max(s.topLeft.x, std::min(c.center.x, s.topLeft.x + s.side));
-    double cy = std::max(s.topLeft.y - s.side, std::min(c.center.y, s.topLeft.y));
+    double cx = max(s.topLeft.x, min(c.center.x, s.topLeft.x + s.side));
+    double cy = max(s.topLeft.y - s.side, min(c.center.y, s.topLeft.y));
     double dist = hypot(cx - c.center.x, cy - c.center.y);
     return dist <= c.radius + EPS;
 }
@@ -61,6 +66,8 @@ bool squareInsideCircle(const Square &s, const Circle &c) {
 }
 
 bool circleInsideSquare(const Circle &c, const Square &s) {
-    return c.center.x - c.radius >= s.topLeft.x && c.center.x + c.radius <= s.topLeft.x + s.side &&
-           c.center.y + c.radius <= s.topLeft.y && c.center.y - c.radius >= s.topLeft.y - s.side;
+    return c.center.x - c.radius >= s.topLeft.x &&
+           c.center.x + c.radius <= s.topLeft.x + s.side &&
+           c.center.y + c.radius <= s.topLeft.y &&
+           c.center.y - c.radius >= s.topLeft.y - s.side;
 }
